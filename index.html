@@ -604,7 +604,7 @@
       position: relative;
       overflow: hidden;
       border-radius: 28px;
-      min-height: 600px;
+      min-height: 680px;
       background:
         radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08), transparent 22%),
         repeating-linear-gradient(
@@ -730,6 +730,27 @@
       border-radius: 18px;
     }
     .field.dense .position-slot strong { letter-spacing: 0.03em; }
+    /* Cropped fields: the top of the field (the other team's end) is cut off, so the
+       outline runs off the top edge and the halfway line and circle move up with it. */
+    .field.cropped {
+      min-height: 520px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.16), transparent 56px),
+        radial-gradient(circle at 50% var(--halfway, 50%), rgba(255,255,255,0.08), transparent 22%),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,0.03) 0,
+          rgba(255,255,255,0.03) 52px,
+          rgba(0,0,0,0.02) 52px,
+          rgba(0,0,0,0.02) 104px
+        ),
+        linear-gradient(180deg, var(--field), var(--field-dark));
+    }
+    .field.picker.cropped { min-height: 470px; }
+    .field.cropped::before { top: -40px; }
+    .field.cropped::after { top: calc(var(--halfway, 50%) - 1.5px); }
+    .field.cropped .center-circle { top: var(--halfway, 50%); }
+    .field.cropped .goal-box.top { display: none; }
     .field-empty {
       position: absolute;
       inset: 0;
@@ -952,7 +973,7 @@
     }
     .board-token {
       position: absolute;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -23px); /* center the dot on the spot */
       z-index: 3;
       width: 92px;
       display: flex;
@@ -1188,7 +1209,7 @@
       .pick-chip { width: 70px; }
       .pick-chip .jersey { width: 40px; height: 40px; font-size: 1rem; }
       .pick-chip .pick-label { font-size: 0.64rem; }
-      .board-token { width: 78px; }
+      .board-token { width: 78px; transform: translate(-50%, -19px); }
       .board-token .dot { width: 38px; height: 38px; font-size: 0.72rem; }
       .board-token .name { font-size: 0.7rem; padding: 2px 4px; }
       .swatch { width: 26px; height: 26px; }
@@ -1384,7 +1405,7 @@
           </div>
           <div class="preset-row" id="presetRow"></div>
 
-          <div class="field picker" id="formationPicker">
+          <div class="field picker cropped" id="formationPicker">
             <div class="center-circle"></div>
             <div class="goal-box top"></div>
             <div class="goal-box bottom"></div>
@@ -1474,7 +1495,7 @@
           <div class="panel">
             <h3>Starting Field</h3>
             <p class="note" id="lineupFormationNote">Formation</p>
-            <div class="field" id="lineupField">
+            <div class="field cropped" id="lineupField">
               <div class="center-circle"></div>
               <div class="goal-box top"></div>
               <div class="goal-box bottom"></div>
@@ -1674,23 +1695,37 @@
     ];
     const DEFAULT_LEVEL = '7v7';
 
-    /* ---------- The 11 positions (spots follow the 4-3-3 reference) ---------- */
+    /* ---------- The 11 positions ----------
+       px/py are the jersey spots on the Team setup field (y is % down the field:
+       0 = the other team's goal line, 50 = halfway line, 100 = our goal line). */
     const POSITION_CATALOG = [
-      { key: 'leftWing', label: 'Left Winger', short: 'LW', row: 'fwd', px: 18, py: 14 },
-      { key: 'centerForward', label: 'Center Forward', short: 'CF', row: 'fwd', px: 50, py: 11 },
-      { key: 'rightWing', label: 'Right Winger', short: 'RW', row: 'fwd', px: 82, py: 14 },
-      { key: 'leftMid', label: 'Left Midfield', short: 'LM', row: 'mid', px: 20, py: 39 },
-      { key: 'centerMid', label: 'Center Midfield', short: 'CM', row: 'mid', px: 50, py: 41 },
-      { key: 'rightMid', label: 'Right Midfield', short: 'RM', row: 'mid', px: 80, py: 39 },
-      { key: 'leftBack', label: 'Left Back', short: 'LB', row: 'def', px: 12, py: 65 },
-      { key: 'centerBackL', label: 'Center Back', short: 'CB', row: 'def', px: 37, py: 67 },
-      { key: 'centerBackR', label: 'Center Back', short: 'CB', row: 'def', px: 63, py: 67 },
-      { key: 'rightBack', label: 'Right Back', short: 'RB', row: 'def', px: 88, py: 65 },
-      { key: 'goalkeeper', label: 'Goalkeeper', short: 'GK', row: 'gk', px: 50, py: 88 }
+      { key: 'leftWing', label: 'Left Winger', short: 'LW', row: 'fwd', px: 18, py: 40 },
+      { key: 'centerForward', label: 'Center Forward', short: 'CF', row: 'fwd', px: 50, py: 40 },
+      { key: 'rightWing', label: 'Right Winger', short: 'RW', row: 'fwd', px: 82, py: 40 },
+      { key: 'leftMid', label: 'Left Midfield', short: 'LM', row: 'mid', px: 20, py: 57 },
+      { key: 'centerMid', label: 'Center Midfield', short: 'CM', row: 'mid', px: 50, py: 58 },
+      { key: 'rightMid', label: 'Right Midfield', short: 'RM', row: 'mid', px: 80, py: 57 },
+      { key: 'leftBack', label: 'Left Back', short: 'LB', row: 'def', px: 12, py: 73 },
+      { key: 'centerBackL', label: 'Center Back', short: 'CB', row: 'def', px: 37, py: 74 },
+      { key: 'centerBackR', label: 'Center Back', short: 'CB', row: 'def', px: 63, py: 74 },
+      { key: 'rightBack', label: 'Right Back', short: 'RB', row: 'def', px: 88, py: 73 },
+      { key: 'goalkeeper', label: 'Goalkeeper', short: 'GK', row: 'gk', px: 50, py: 89.5 }
     ];
     const CATALOG_KEYS = POSITION_CATALOG.map(p => p.key);
     const ROWS = ['fwd', 'mid', 'def', 'gk'];
-    const ROW_Y = { fwd: 14, mid: 37, def: 61, gk: 85 };
+    /* Where each row stands in each view (y = % down the field). */
+    const ROW_Y = { fwd: 46, mid: 61, def: 75.5, gk: 90 };          // On The Field: starting spots, forwards at the center circle
+    const ROW_Y_SETUP = { fwd: 40, mid: 57, def: 73.5, gk: 89.5 };  // Starting Field (cropped): same shape, spread out
+    const ROW_Y_PLAY = { fwd: 25, mid: 43, def: 66, gk: 88 };       // Full-screen board: where players are during the game
+
+    /* Team setup and Starting Field are cropped to the part of the field where players start.
+       FIELD_CROP_TOP is how much of the field (in %) is hidden above the cropped view.
+       On The Field and the full-screen board always show the whole field. */
+    const FIELD_CROP_TOP = 30;
+    function fieldY(fieldEl, y) {
+      return fieldEl.classList.contains('cropped') ? (y - FIELD_CROP_TOP) / (100 - FIELD_CROP_TOP) * 100 : y;
+    }
+    document.querySelectorAll('.field.cropped').forEach(el => el.style.setProperty('--halfway', `${fieldY(el, 50)}%`));
     const ROW_X = { 1: [50], 2: [30, 70], 3: [18, 50, 82], 4: [13, 37.7, 62.3, 87] };
     const ROW_NAMES = { gk: 'Goalkeeper', def: 'Defenders', mid: 'Midfielders', fwd: 'Forwards' };
 
@@ -2584,7 +2619,7 @@
         chip.type = 'button';
         chip.className = `pick-chip g-${p.row} ${on ? 'on' : 'off'}`;
         chip.style.left = `${p.px}%`;
-        chip.style.top = `${p.py}%`;
+        chip.style.top = `${fieldY(els.formationPicker, p.py)}%`;
         chip.disabled = disabled;
         chip.setAttribute('aria-pressed', String(on));
         chip.setAttribute('aria-label', `${p.label}${disabled ? ' — not used at 4v4' : ''}`);
@@ -2741,7 +2776,7 @@
         fieldEl.appendChild(empty);
         return;
       }
-      positions.forEach(position => fieldEl.appendChild(createPositionSlot(position, mode)));
+      positions.forEach(position => fieldEl.appendChild(createPositionSlot({ ...position, y: fieldEl.classList.contains('cropped') ? fieldY(fieldEl, ROW_Y_SETUP[position.row]) : position.y }, mode)));
     }
 
     function formationNoteText() {
@@ -3102,7 +3137,7 @@
         const token = document.createElement('div');
         token.className = `board-token g-${position.row} ${player ? '' : 'open'}`;
         token.style.left = `${position.x}%`;
-        token.style.top = `${position.y}%`;
+        token.style.top = `${ROW_Y_PLAY[position.row]}%`;
         token.innerHTML = `<span class="dot">${position.short}</span><span class="name">${player ? escapeHtml(player) : 'Open'}</span>`;
         els.boardField.insertBefore(token, els.boardCanvas);
       });
