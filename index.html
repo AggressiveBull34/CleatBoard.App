@@ -1685,7 +1685,7 @@
     const TEAMS_STORAGE_KEY = 'soccerSubManagerTeams';
     const LEGACY_ROSTER_KEY = 'soccerSubManagerRoster';
 
-    /* ---------- Levels (THJSL game formats) ---------- */
+    /* ---------- Levels (game formats) ---------- */
     const LEVELS = [
       { key: '4v4', name: '4v4', players: 4, goalkeeper: false, total: 40, periods: '4 × 10-min quarters', halftime: '', periodCount: 4, periodName: 'Quarter', periodMinutes: 10 },
       { key: '7v7', name: '7v7', players: 7, goalkeeper: true, total: 50, periods: '2 × 25-min halves', halftime: '5-min halftime', periodCount: 2, periodName: 'Half', periodMinutes: 25 },
@@ -3556,7 +3556,7 @@
       const fullGame = level.total * 60;
       const halfGame = fullGame / 2;
       const players = getAvailablePlayersArray();
-      els.playingTimeNote.textContent = `Minutes on the field from the game clock. THJSL's 50% rule means ${formatTime(halfGame)} of a full ${level.total}-minute game. Fewest minutes first.`;
+      els.playingTimeNote.textContent = `Minutes on the field from the game clock. 50% is ${formatTime(halfGame)} of a full ${level.total}-minute game. Fewest minutes first.`;
       if (!state.game || !players.length) {
         els.playingTimeList.innerHTML = `<div class="empty-state">Start the game to track minutes.</div>`;
         return;
