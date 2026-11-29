@@ -604,7 +604,7 @@
       position: relative;
       overflow: hidden;
       border-radius: 28px;
-      min-height: 680px;
+      min-height: 600px;
       background:
         radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08), transparent 22%),
         repeating-linear-gradient(
@@ -1714,13 +1714,13 @@
     const CATALOG_KEYS = POSITION_CATALOG.map(p => p.key);
     const ROWS = ['fwd', 'mid', 'def', 'gk'];
     /* Where each row stands in each view (y = % down the field). */
-    const ROW_Y = { fwd: 46, mid: 61, def: 75.5, gk: 90 };          // On The Field: starting spots, forwards at the center circle
+    const ROW_Y = { fwd: 46, mid: 61, def: 75.5, gk: 90 };          // Starting spots on a full field, forwards at the center circle
     const ROW_Y_SETUP = { fwd: 40, mid: 57, def: 73.5, gk: 89.5 };  // Starting Field (cropped): same shape, spread out
-    const ROW_Y_PLAY = { fwd: 25, mid: 43, def: 66, gk: 88 };       // Full-screen board: where players are during the game
+    const ROW_Y_PLAY = { fwd: 25, mid: 43, def: 66, gk: 88 };       // On The Field and full-screen board: where players are during the game
 
     /* Team setup and Starting Field are cropped to the part of the field where players start.
        FIELD_CROP_TOP is how much of the field (in %) is hidden above the cropped view.
-       On The Field and the full-screen board always show the whole field. */
+       On The Field and the full-screen board always show the whole field, with in-game spots. */
     const FIELD_CROP_TOP = 30;
     function fieldY(fieldEl, y) {
       return fieldEl.classList.contains('cropped') ? (y - FIELD_CROP_TOP) / (100 - FIELD_CROP_TOP) * 100 : y;
@@ -2776,7 +2776,7 @@
         fieldEl.appendChild(empty);
         return;
       }
-      positions.forEach(position => fieldEl.appendChild(createPositionSlot({ ...position, y: fieldEl.classList.contains('cropped') ? fieldY(fieldEl, ROW_Y_SETUP[position.row]) : position.y }, mode)));
+      positions.forEach(position => fieldEl.appendChild(createPositionSlot({ ...position, y: fieldEl.classList.contains('cropped') ? fieldY(fieldEl, ROW_Y_SETUP[position.row]) : mode === 'game' ? ROW_Y_PLAY[position.row] : position.y }, mode)));
     }
 
     function formationNoteText() {
